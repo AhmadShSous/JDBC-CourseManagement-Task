@@ -86,7 +86,22 @@ public class CourseHttpHandler implements HttpHandler {
             throw new RuntimeException(e);
         }
     }
-
+    private void deleteCourse(HttpExchange exchange, int id) {
+        boolean deleted = courseService.deleteCourse(id);
+        if (!deleted) {
+            try {
+                sendJson(exchange, 404, "Course not found");
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            return;
+        }
+        try {
+            exchange.sendResponseHeaders(204, -1);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
@@ -128,6 +143,14 @@ public class CourseHttpHandler implements HttpHandler {
             String idText = path.substring("/api/v1/courses/".length());
             int id = Integer.parseInt(idText);
             updateCourse(exchange,id);
-       }
+
+        }
+        if (method.equals("DELETE") && path.startsWith("/api/v1/courses/")){
+            String idText = path.substring("/api/v1/courses/".length());
+            int id = Integer.parseInt(idText);
+            deleteCourse(exchange, id);
+        }
     }
+
+
 }

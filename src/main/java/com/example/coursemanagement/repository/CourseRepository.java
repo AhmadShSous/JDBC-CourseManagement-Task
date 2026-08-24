@@ -160,4 +160,36 @@ public class CourseRepository {
 
         return course;
     }
+
+    public boolean deleteById(int id) {
+        String sql = "DELETE FROM courses WHERE id = ?";
+        Connection connection = null;
+        try {
+            connection = DatabaseConnection.getConnection();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        PreparedStatement statement = null;
+        try {
+            statement = connection.prepareStatement(sql);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try {
+            statement.setInt(1, id);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        int rows = 0;
+        try {
+            rows = statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return rows > 0;
+
+    }
 }

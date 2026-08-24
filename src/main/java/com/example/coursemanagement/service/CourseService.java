@@ -36,4 +36,8 @@ public class CourseService {
     public Course updatingCourse(Course course, int id) {
         return courseRepository.update(course,id);
     }
+
+    public boolean deleteCourse(int id) {
+        return courseRepository.deleteById(id);
+    }
 }
