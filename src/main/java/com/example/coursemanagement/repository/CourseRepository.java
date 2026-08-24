@@ -5,6 +5,8 @@ import com.example.coursemanagement.model.Course;
 
 import java.math.BigInteger;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CourseRepository {
 
@@ -74,6 +76,47 @@ public class CourseRepository {
 
             return null;
             } catch (SQLException ex) {
+            throw new RuntimeException(ex);
+        }
+
+    }
+
+    public List<Course> findAllByPagingation(int page, int limit) {
+        List<Course> courses = new ArrayList<>();
+        int offset = (page - 1) * limit;
+        String sql = "SELECT * from courses order by id LIMIT ? OFFSET ? ";
+        Connection connection = null;
+        try {
+            connection = DatabaseConnection.getConnection();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        PreparedStatement statement = null;
+        try {
+            statement = connection.prepareStatement(sql);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try {
+            statement.setInt(1, limit);
+            statement.setInt(2, offset);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try {
+            ResultSet resultSet= statement.executeQuery();
+            while (resultSet.next()) {
+
+                courses.add(new Course(
+                        resultSet.getBigDecimal("id").toBigInteger(),
+                        resultSet.getString("title"),
+                        resultSet.getString("description"),
+                        resultSet.getInt("capacity")));
+            }
+            return courses;
+
+        } catch (SQLException ex) {
             throw new RuntimeException(ex);
         }
 

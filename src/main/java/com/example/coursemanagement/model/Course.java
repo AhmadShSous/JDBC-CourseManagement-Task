@@ -9,6 +9,9 @@ public class Course {
     private BigInteger id;
     public Course(int id, String title, String description, int capacity) {
     }
+    public Course(){
+
+    }
     public Course (BigInteger id, String title, String description, int capacity){
         this.id =id;
         this.capacity = capacity;

@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.sql.SQLException;
+import java.util.List;
 
 public class CourseHttpHandler implements HttpHandler {
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -61,6 +62,12 @@ public class CourseHttpHandler implements HttpHandler {
         sendJson(exchange, 200, course);
     }
 
+
+    private void getAllUsers(HttpExchange exchange, int page, int limit) throws IOException {
+        List<Course> courses = courseService.getAllUsers(page, limit);
+        sendJson(exchange, 200, courses);
+    }
+
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
@@ -73,6 +80,29 @@ public class CourseHttpHandler implements HttpHandler {
             String idText = path.substring("/api/v1/courses/".length());
             int id = Integer.parseInt(idText);
             getCourseById(exchange, id);
+        }
+        if(method.equals("GET") && path.startsWith("/api/v1/courses?")){
+            int queryStart = path.indexOf('?');
+            String query = path.substring(queryStart + 1);
+            String[] params = query.split("&&");
+            String pageValue = null;
+            String limitValue = null;
+
+            for (String param : params) {
+                if (param.startsWith("page=")) {
+                    pageValue = param.substring("page=".length());
+                }
+                if (param.startsWith("size=")) {
+                    limitValue = param.substring("size=".length());
+                }
+            }
+            int page = Integer.parseInt(pageValue);
+            System.out.println(page);
+            int limit = Integer.parseInt(limitValue);
+            System.out.println(limit);
+            getAllUsers(exchange,page, limit);
+            System.out.println(limit);
+
         }
     }
 }
