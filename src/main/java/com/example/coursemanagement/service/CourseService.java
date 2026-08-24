@@ -32,4 +32,8 @@ public class CourseService {
         }
         return courseRepository.findAllByPagingation(page,limit);
     }
+
+    public Course updatingCourse(Course course, int id) {
+        return courseRepository.update(course,id);
+    }
 }

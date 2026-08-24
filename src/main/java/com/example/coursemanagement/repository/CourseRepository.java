@@ -121,4 +121,43 @@ public class CourseRepository {
         }
 
     }
+
+    public Course update(Course course, int id) {
+        String sql = "UPDATE courses SET title = ?, description = ?, capacity = ? WHERE id = ?";
+        Connection connection = null;
+        try {
+            connection = DatabaseConnection.getConnection();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        PreparedStatement statement = null;
+        try {
+            statement = connection.prepareStatement(sql);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try {
+
+            statement.setString(1, course.getTitle());
+            statement.setString(2, course.getDescription());
+            statement.setInt(3, course.getCapacity());
+            statement.setInt(4,id);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try {
+            int rows = statement.executeUpdate();
+            if (rows == 0) {
+                return null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+
+        course.setId(BigInteger.valueOf(id));
+
+        return course;
+    }
 }

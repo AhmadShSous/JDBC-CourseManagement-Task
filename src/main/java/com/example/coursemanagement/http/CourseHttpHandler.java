@@ -68,6 +68,26 @@ public class CourseHttpHandler implements HttpHandler {
         sendJson(exchange, 200, courses);
     }
 
+    private void updateCourse(HttpExchange exchange,int id){
+
+        Course course = null;
+        try {
+            course = objectMapper.readValue(exchange.getRequestBody(), Course.class);
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+            throw new RuntimeException(e);
+        }
+
+        Course updatedCourse = null;
+        updatedCourse = courseService.updatingCourse(course,id);
+        try {
+            sendJson(exchange,200, updatedCourse);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
@@ -104,5 +124,10 @@ public class CourseHttpHandler implements HttpHandler {
             System.out.println(limit);
 
         }
+        if (method.equals("PUT") && path.startsWith("/api/v1/courses/")){
+            String idText = path.substring("/api/v1/courses/".length());
+            int id = Integer.parseInt(idText);
+            updateCourse(exchange,id);
+       }
     }
 }
