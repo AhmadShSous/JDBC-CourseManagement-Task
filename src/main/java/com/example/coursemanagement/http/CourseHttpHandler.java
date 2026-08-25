@@ -10,7 +10,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CourseHttpHandler implements HttpHandler {
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -109,9 +111,15 @@ public class CourseHttpHandler implements HttpHandler {
         String path = String.valueOf(exchange.getRequestURI());
 
         if(method.equals("POST") && path.equals("/api/v1/courses") ){
+            if (!authorize(exchange, new String[]{"ADMIN"})) {
+                return;
+            }
             createCourse(exchange);
         }
         if(method.equals("GET") && path.startsWith("/api/v1/courses/")){
+            if (!authorize(exchange, new String[]{"USER"})) {
+                return;
+            }
             String idText = path.substring("/api/v1/courses/".length());
             int id = Integer.parseInt(idText);
             getCourseById(exchange, id);
@@ -140,17 +148,66 @@ public class CourseHttpHandler implements HttpHandler {
 
         }
         if (method.equals("PUT") && path.startsWith("/api/v1/courses/")){
+            if (!authorize(exchange, new String[]{"TEACHER", "ADMIN"})) {
+                return;
+            }
+
             String idText = path.substring("/api/v1/courses/".length());
             int id = Integer.parseInt(idText);
             updateCourse(exchange,id);
 
         }
         if (method.equals("DELETE") && path.startsWith("/api/v1/courses/")){
+            if (!authorize(exchange, new String[]{"ADMIN"})) {
+                return;
+            }
             String idText = path.substring("/api/v1/courses/".length());
             int id = Integer.parseInt(idText);
             deleteCourse(exchange, id);
         }
     }
 
+    private boolean authorize(HttpExchange exchange, String[] allowedRoles) {
+        String role = exchange.getRequestHeaders().getFirst("ROLE");
+        if (role == null || role.isBlank()) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", 401);
+            response.put("error", "UNAUTHORIZED");
+            try {
+                sendJson(exchange, 401, response);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            return false;
+        }
+
+        if (!role.equals("USER") && !role.equals("ADMIN") && !role.equals("TEACHER")) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", 403);
+            response.put("error", "FORBIDDEN");
+            try {
+                sendJson(exchange, 403, response);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            return false;
+        }
+
+        for (String allowedRole : allowedRoles) {
+            if (role.equals(allowedRole)) {
+                return true;
+            }
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", 403);
+        response.put("error", "FORBIDDEN");
+        try {
+            sendJson(exchange, 403, response);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return false;
+    }
 
 }

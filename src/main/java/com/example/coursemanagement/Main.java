@@ -14,7 +14,7 @@ public class Main {
         CourseService service = new CourseService(repository);
         CourseHttpHandler handler = new CourseHttpHandler(service);
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
-        server.createContext("/api/v1/courses", handler);
+        server.createContext("/api/v1/", handler);
         server.start();
 
         System.out.println("Server running on port 8080");
