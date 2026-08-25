@@ -83,7 +83,17 @@ public class CourseHttpHandler implements HttpHandler {
         Course updatedCourse = null;
         updatedCourse = courseService.updatingCourse(course,id);
         try {
-            sendJson(exchange,200, updatedCourse);
+            if(updatedCourse == null){
+                try {
+                    sendJson(exchange, 404, "Course not found");
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+
+            }
+            else {
+                sendJson(exchange, 200, updatedCourse);
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
